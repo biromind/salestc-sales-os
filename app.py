@@ -51,10 +51,61 @@ def _is_public_path(path: str) -> bool:
     return path == "/u/health-check" or bool(UNSUBSCRIBE_RE.match(path))
 
 
+def _seed_unsubscribe_tokens(conn) -> None:
+    """Keep hosted unsubscribe links valid without committing the live DB.
+
+    UNSUB_SEED accepts one entry per line: token|email|company
+    Only missing tokens are inserted, so a restart cannot break a sent link.
+    """
+    raw = os.environ.get("UNSUB_SEED", "").strip()
+    if not raw:
+        return
+    from core.activity import now_iso
+
+    ts = now_iso()
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [part.strip() for part in line.split("|")]
+        if len(parts) < 2 or not parts[0] or not parts[1]:
+            continue
+        token, email = parts[0], parts[1].lower()
+        company = parts[2] if len(parts) > 2 and parts[2] else email
+        if conn.execute(
+            "SELECT 1 FROM email_drafts WHERE unsubscribe_token = ?", (token,)
+        ).fetchone():
+            continue
+        row = conn.execute("SELECT id FROM leads WHERE email = ?", (email,)).fetchone()
+        if row:
+            lead_id = row["id"]
+        else:
+            lead_id = conn.execute(
+                "INSERT INTO leads (company, email, source, status, created_at, "
+                "updated_at, email_status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (company, email, "unsubscribe-seed", "contacted", ts, ts, "verified"),
+            ).lastrowid
+        conn.execute(
+            "INSERT INTO email_drafts (lead_id, to_email, subject, body, status, "
+            "created_at, updated_at, unsubscribe_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                lead_id,
+                email,
+                "Outreach (unsubscribe seed)",
+                "This record keeps the unsubscribe link valid.",
+                "sent",
+                ts,
+                ts,
+                token,
+            ),
+        )
+
+
 def bootstrap() -> Path:
     """Create/migrate the database and keep scores in sync with the ICP."""
     path = init_db()
     with get_conn() as conn:
+        _seed_unsubscribe_tokens(conn)
         leads.rescore_all(conn)
     return path
 
