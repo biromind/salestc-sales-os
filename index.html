@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SalesTC Intl Logistics — daily freight sales command centre">
+  <title>SalesTC Sales OS</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">STC</div>
+      <div class="brand-text">
+        <h1>SalesTC <span>Sales OS</span></h1>
+        <p>Freight sales command centre · air · sea · road</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="clock">
+        <strong id="today-label">Today</strong>
+        <small id="schedule-label">—</small>
+      </div>
+      <button class="btn ghost" id="digest-btn" type="button">Daily digest</button>
+      <button class="btn primary" id="plan-btn" type="button">Run daily plan</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="view-tabs" aria-label="Views">
+      <button class="tab active" type="button" data-view="today">Today</button>
+      <button class="tab" type="button" data-view="leads">Lead pipeline <span class="tab-count" id="leads-tab-count">0</span></button>
+      <button class="tab" type="button" data-view="email">Email <span class="tab-count" id="email-tab-count">0</span></button>
+      <button class="tab" type="button" data-view="social">Social <span class="tab-count" id="social-tab-count">0</span></button>
+    </nav>
+
+    <div class="view" id="view-today">
+    <section class="metrics" id="metrics" aria-label="Today at a glance"></section>
+
+    <div class="layout">
+      <section class="panel plan-panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Manager briefing</p>
+            <h2>Today's plan</h2>
+            <p class="muted" id="plan-sub">Loading the pipeline…</p>
+          </div>
+          <span class="counter" id="plan-counter">0/0</span>
+        </div>
+
+        <div class="progress" aria-hidden="true"><span id="plan-progress"></span></div>
+
+        <form class="quick-add" id="task-form">
+          <input id="task-title" name="title" placeholder="Add a task for today…" autocomplete="off" maxlength="200" required>
+          <select id="task-category" aria-label="Task category">
+            <option value="outreach">Outreach</option>
+            <option value="follow_up">Follow-up</option>
+            <option value="lead_research">Lead research</option>
+            <option value="quote">Quote</option>
+            <option value="social">Social</option>
+            <option value="admin">Admin</option>
+          </select>
+          <select id="task-priority" aria-label="Priority">
+            <option value="2">Normal</option>
+            <option value="1">High</option>
+            <option value="3">Low</option>
+          </select>
+          <button class="btn dark" type="submit">Add</button>
+        </form>
+
+        <ul class="tasks" id="tasks"></ul>
+        <p class="empty" id="tasks-empty" hidden>No tasks yet. Run the daily plan to generate today's list.</p>
+      </section>
+
+      <aside class="side">
+        <section class="panel">
+          <div class="panel-head compact">
+            <h2>Agents</h2>
+            <span class="tiny muted">Step 3 of 5</span>
+          </div>
+          <ul class="agents" id="agents"></ul>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head compact">
+            <h2>Pipeline</h2>
+            <span class="tiny muted" id="pipeline-total"></span>
+          </div>
+          <ul class="pipeline" id="pipeline"></ul>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head compact">
+            <h2>Activity</h2>
+          </div>
+          <ul class="activity" id="activity"></ul>
+        </section>
+      </aside>
+    </div>
+    </div>
+
+    <div class="view" id="view-leads" hidden>
+      <section class="scout-metrics" id="scout-metrics" aria-label="Lead quality"></section>
+
+      <section class="panel lead-panel">
+        <div class="panel-head lead-panel-head">
+          <div>
+            <p class="eyebrow">Lead Scout</p>
+            <h2>Lead pipeline</h2>
+            <p class="muted">Public sources and CSV only · no scraping behind logins · scored against your ICP</p>
+          </div>
+          <div class="lead-actions">
+            <a class="btn ghost-dark" href="/api/leads/template.csv">Template</a>
+            <button class="btn ghost-dark" id="enrich-btn" type="button">Find emails</button>
+            <button class="btn ghost-dark" id="verify-btn" type="button">Verify emails</button>
+            <button class="btn dark" id="import-btn" type="button">Import CSV</button>
+            <button class="btn primary" id="add-lead-btn" type="button">Add lead</button>
+          </div>
+        </div>
+
+        <div class="lead-filters">
+          <input id="lead-search" type="search" placeholder="Search company, contact, email, country…" autocomplete="off">
+          <select id="lead-tier" aria-label="Filter by tier">
+            <option value="">All tiers</option>
+            <option value="A">Tier A (70+)</option>
+            <option value="B">Tier B (45–69)</option>
+            <option value="C">Tier C (&lt;45)</option>
+          </select>
+          <select id="lead-status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="replied">Replied</option>
+            <option value="qualified">Qualified</option>
+            <option value="quoted">Quoted</option>
+            <option value="won">Won</option>
+            <option value="lost">Lost</option>
+            <option value="unsubscribed">Unsubscribed</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="leads-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Country</th>
+                <th>Trade</th>
+                <th>Tier</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th aria-label="Actions"></th>
+              </tr>
+            </thead>
+            <tbody id="leads-body"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="leads-empty" hidden>No leads match these filters. Import a CSV or add a lead to get started.</p>
+      </section>
+    </div>
+
+    <div class="view" id="view-email" hidden>
+      <section class="email-metrics" id="email-metrics" aria-label="Email queue"></section>
+
+      <div class="email-layout">
+        <section class="panel email-panel">
+          <div class="panel-head lead-panel-head">
+            <div>
+              <p class="eyebrow">Email Agent</p>
+              <h2>Approval queue</h2>
+              <p class="muted">Drafts wait here until you approve them. Sending checks suppression, lead status, the daily cap and whether sending is paused.</p>
+            </div>
+            <div class="lead-actions">
+              <button class="btn ghost-dark" id="generate-drafts-btn" type="button">Generate drafts</button>
+              <button class="btn ghost-dark" id="replies-btn" type="button">Check replies</button>
+              <button class="btn primary" id="send-drafts-btn" type="button" disabled>Send approved</button>
+            </div>
+          </div>
+
+          <div class="email-toolbar">
+            <select id="draft-status" aria-label="Filter drafts">
+              <option value="draft">Needs review</option>
+              <option value="approved">Approved</option>
+              <option value="sent">Sent</option>
+              <option value="closed">Failed / rejected</option>
+              <option value="">All drafts</option>
+            </select>
+            <span class="tiny muted" id="draft-count"></span>
+          </div>
+
+          <div class="drafts" id="drafts"></div>
+          <p class="empty" id="drafts-empty" hidden>No drafts in this view. Generate drafts for leads that are new or contacted.</p>
+        </section>
+
+        <aside class="side email-side">
+          <section class="panel">
+            <div class="panel-head compact">
+              <h2>Sending setup</h2>
+              <span class="pill planned" id="email-config-pill">Checking…</span>
+            </div>
+            <div id="email-setup"></div>
+            <div class="setup-actions">
+              <button class="mini-btn" id="pause-btn" type="button" hidden>Pause sending</button>
+              <button class="mini-btn" id="auth-btn" type="button">Check domain auth</button>
+            </div>
+            <div class="auth-result" id="auth-result" hidden></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head compact">
+              <h2>Recent replies</h2>
+              <span class="tiny muted" id="reply-count"></span>
+            </div>
+            <ul class="replies" id="email-replies"></ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <footer>
+      <span>SalesTC Intl Logistics · Sales OS</span>
+      <span>Local data · approval-first · <a href="https://salestcintllogistics.netlify.app" target="_blank" rel="noreferrer">website</a></span>
+    </footer>
+
+    <div class="view" id="view-social" hidden>
+      <section class="scout-metrics" id="social-metrics" aria-label="Social queue"></section>
+      <section class="panel">
+        <div class="panel-head lead-panel-head">
+          <div>
+            <p class="eyebrow">Social Agent</p>
+            <h2>Content queue</h2>
+            <p class="muted">Approval-first drafts for LinkedIn, Instagram and Facebook · manual posting until platform APIs are connected</p>
+          </div>
+          <div class="lead-actions">
+            <button class="btn ghost-dark" id="generate-social-btn" type="button">Generate today's posts</button>
+            <button class="btn primary" id="new-post-btn" type="button">New post</button>
+          </div>
+        </div>
+
+        <div class="lead-filters">
+          <label class="search-field">
+            <span>Platform</span>
+            <select id="social-platform-filter">
+              <option value="">All platforms</option>
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Facebook">Facebook</option>
+            </select>
+          </label>
+          <label class="search-field compact">
+            <span>Status</span>
+            <select id="social-status-filter">
+              <option value="">All statuses</option>
+              <option value="draft">Draft</option>
+              <option value="approved">Approved</option>
+              <option value="scheduled">Scheduled</option>
+              <option value="posted">Posted</option>
+              <option value="canceled">Canceled</option>
+            </select>
+          </label>
+          <div class="filter-spacer"></div>
+          <span class="tiny muted" id="social-count">0 posts</span>
+        </div>
+
+        <div class="social-layout">
+          <div>
+            <div class="posts" id="posts"></div>
+            <p class="empty" id="posts-empty" hidden>No posts yet. Generate today's drafts to start the queue.</p>
+          </div>
+          <aside class="social-side">
+            <div class="poster-card">
+              <div class="poster-head">
+                <strong>Brand poster</strong>
+                <span class="tiny muted" id="poster-name">salesatintlogistics</span>
+              </div>
+              <img id="poster-image" class="poster-image" src="/static/assets/salesatintlogistics-poster.jpeg" alt="SalesTC poster">
+              <p class="tiny muted">Use this as the default image for today's posts. Replace the file in <code>static/assets/</code> when you have a new one.</p>
+            </div>
+            <div class="poster-card">
+              <div class="poster-head">
+                <strong>Publishing mode</strong>
+                <span class="pill active">Manual</span>
+              </div>
+              <p class="tiny muted">Copy the text and post it manually. Auto-publishing needs Meta page access + LinkedIn company-page access.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="digest-dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">End of day</p>
+        <h2 id="digest-title">Daily digest</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <pre id="digest-summary"></pre>
+    <ul class="digest-highlights" id="digest-highlights"></ul>
+    <div class="digest-metrics" id="digest-metrics"></div>
+    <div class="dialog-actions">
+      <button class="btn primary" type="button" data-close>Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="import-dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">Lead Scout</p>
+        <h2>Import leads from CSV</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <p class="dialog-hint">
+      Columns are detected automatically (Company, Email, Website, Country, Trade type…).
+      Duplicates, missing companies and invalid emails are skipped. Nothing is sent.
+    </p>
+    <div class="dialog-grid">
+      <label class="field">
+        <span>CSV file</span>
+        <input id="import-file" type="file" accept=".csv,text/csv,text/plain">
+      </label>
+      <label class="field">
+        <span>List name / source</span>
+        <input id="import-source" type="text" placeholder="e.g. Lagos auto importers" maxlength="80">
+      </label>
+    </div>
+    <label class="field">
+      <span>Or paste CSV rows</span>
+      <textarea id="import-text" rows="6" placeholder="company,email,country,trade_type&#10;Example Co,hello@example.com,Nigeria,importer" spellcheck="false"></textarea>
+    </label>
+    <div class="preview-summary" id="import-summary" hidden></div>
+    <div class="table-wrap preview-wrap" id="import-preview-wrap" hidden>
+      <table class="leads-table preview-table">
+        <thead>
+          <tr><th>Row</th><th>Company</th><th>Email</th><th>Result</th><th>Score</th></tr>
+        </thead>
+        <tbody id="import-preview"></tbody>
+      </table>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn ghost-dark" id="preview-btn" type="button">Preview</button>
+      <button class="btn primary" id="import-confirm" type="button" disabled>Import</button>
+    </div>
+  </dialog>
+
+  <dialog id="lead-dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">Lead Scout</p>
+        <h2>Add a lead</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <form id="lead-form" class="lead-form">
+      <div class="dialog-grid">
+        <label class="field"><span>Company *</span><input name="company" required maxlength="120" placeholder="Okafor Autos Ltd"></label>
+        <label class="field"><span>Website</span><input name="website" maxlength="200" placeholder="okaforautos.com"></label>
+        <label class="field"><span>Contact name</span><input name="contact_name" maxlength="120" placeholder="Chidi Okafor"></label>
+        <label class="field"><span>Role</span><input name="role" maxlength="120" placeholder="Procurement manager"></label>
+        <label class="field"><span>Email</span><input name="email" type="email" maxlength="200" placeholder="chidi@okaforautos.com"></label>
+        <label class="field"><span>Phone / WhatsApp</span><input name="phone" maxlength="60" placeholder="+234 700 000 0000"></label>
+        <label class="field"><span>Country</span><input name="country" maxlength="80" placeholder="Nigeria"></label>
+        <label class="field">
+          <span>Trade type</span>
+          <select name="trade_type">
+            <option value="importer">Importer</option>
+            <option value="exporter">Exporter</option>
+            <option value="both">Importer &amp; exporter</option>
+            <option value="shipper">Shipper</option>
+            <option value="forwarder">Freight forwarder</option>
+            <option value="carrier">Carrier</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+      </div>
+      <label class="field"><span>Notes</span><textarea name="notes" rows="3" maxlength="1000" placeholder="What do they ship, from where, how often?"></textarea></label>
+      <div class="dialog-actions">
+        <button class="btn primary" type="submit">Add lead</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="post-dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">Social Agent</p>
+        <h2 id="post-dialog-title">Review post</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <p class="dialog-hint" id="post-dialog-hint">—</p>
+    <form id="post-form" class="draft-form">
+      <input type="hidden" id="post-id">
+      <div class="lead-form-grid">
+        <label class="field">
+          <span>Platform</span>
+          <select id="post-platform">
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Facebook">Facebook</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Scheduled for</span>
+          <input id="post-scheduled" type="date">
+        </label>
+      </div>
+      <label class="field">
+        <span>Body</span>
+        <textarea id="post-body" name="body" rows="12" maxlength="5000" required spellcheck="true"></textarea>
+      </label>
+      <label class="field">
+        <span>Hashtags</span>
+        <input id="post-hashtags" maxlength="400" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Media note</span>
+        <input id="post-media-note" maxlength="300" autocomplete="off">
+      </label>
+      <div class="draft-warnings" id="post-dialog-warnings" hidden></div>
+      <div class="dialog-actions draft-dialog-actions">
+        <button class="btn ghost-dark" type="button" data-close>Cancel</button>
+        <button class="btn ghost-dark" id="post-save-btn" type="submit">Save</button>
+        <button class="btn primary" id="post-approve-btn" type="button">Save &amp; approve</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="draft-dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">Email Agent</p>
+        <h2 id="draft-dialog-title">Review draft</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <p class="dialog-hint" id="draft-to">—</p>
+    <form id="draft-form" class="draft-form">
+      <input type="hidden" id="draft-id">
+      <label class="field">
+        <span>Subject</span>
+        <input id="draft-subject" name="subject" maxlength="200" required autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Body</span>
+        <textarea id="draft-body" name="body" rows="15" maxlength="12000" required spellcheck="true"></textarea>
+      </label>
+      <div class="draft-warnings" id="draft-dialog-warnings" hidden></div>
+      <div class="dialog-actions draft-dialog-actions">
+        <button class="btn ghost-dark" type="button" data-close>Cancel</button>
+        <button class="btn ghost-dark" id="draft-save-btn" type="submit">Save draft</button>
+        <button class="btn primary" id="draft-approve-btn" type="button">Save &amp; approve</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

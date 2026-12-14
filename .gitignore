@@ -1,0 +1,11 @@
+data/*.db
+data/*.db-shm
+data/*.db-wal
+__pycache__/
+*.pyc
+.env
+.DS_Store
+
+# local mail test tools
+.tools/
+.env.local-mail
