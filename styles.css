@@ -1653,3 +1653,78 @@ code {
 .poster-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .poster-image{width:100%;height:auto;border-radius:10px;border:1px solid #e6e0d7;display:block;margin-bottom:10px;background:#fff}
 @media (max-width: 980px){.social-layout{grid-template-columns:1fr}}
+
+/* ---------- dark, low-glare theme ----------
+   Calm, desaturated palette: no bright white, reduced contrast.
+   Kept as an override block so the original light theme can be restored easily. */
+:root {
+  --bg: #12171c;
+  --panel: #1b232b;
+  --ink: #d6dee6;
+  --muted: #9aa7b4;
+  --faint: #748391;
+  --line: #2c3742;
+  --navy: #16222d;
+  --navy-2: #1f2f3d;
+  --amber: #d8a04a;
+  --amber-soft: #392e1d;
+  --green: #57b98d;
+  --green-soft: #1a3228;
+  --red: #df7068;
+  --red-soft: #372322;
+  --blue: #63a9e0;
+  --blue-soft: #1c2e3c;
+  --purple: #9b86e8;
+  --purple-soft: #292640;
+  --teal: #58b3a5;
+  --teal-soft: #19312e;
+  --shadow: none;
+}
+
+html { color-scheme: dark; }
+a { color: #8fc4ea; }
+.topbar { background: linear-gradient(120deg, #16222d 0%, #1f2f3d 100%); color: #d6dee6; }
+.brand-text h1 span { color: #e2b85f; }
+.brand-text p, .clock small { color: #a8b7c5; }
+.btn.ghost { color: #d6dee6; border-color: #43515f; }
+.btn.ghost:hover { background: #26323c; color: #d6dee6; }
+.btn.dark, .counter, .toast { background: #243443; color: #d6dee6; border-color: #243443; }
+.icon-btn:hover { background: #26323c; color: var(--ink); }
+.progress, .pipeline .track, .tab-count { background: #2b3742; }
+.quick-add input, .quick-add select, .lead-filters input, .lead-filters select,
+.field input, .field select, .field textarea, .email-toolbar select,
+.lead-status, .mini-btn {
+  background: #1b232b;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn.ghost-dark { background: #1b232b; color: var(--ink); }
+.btn.ghost-dark:hover, .mini-btn:hover { background: #26323c; border-color: #43515f; }
+.task, .agent, .leads-table td, .replies li { border-bottom-color: var(--line); }
+.check { border-color: #4a5967; }
+.badge, .preview-summary span, .pill.planned, .tier-C,
+.email-state.suppressed, .email-state.missing {
+  background: #2b3742;
+  color: var(--muted);
+}
+#digest-summary, .draft-preview, .auth-chip {
+  background: #1b232b;
+  border-color: var(--line);
+  color: var(--muted);
+}
+.leads-table tbody tr:hover { background: #222c35; }
+.preview-table th { background: #1b232b; }
+.draft-card { background: var(--panel); }
+.tier-A { color: #8bd9ae; }
+.tier-B { color: #e6bd72; }
+.email-state.valid { color: #8bd9ae; }
+.email-state.unverified { color: #e6bd72; }
+.email-state.unknown { color: #8fc4ea; }
+.email-state.invalid, .email-state.risky,
+.btn.error, .mini-btn.danger { color: #ef9189; border-color: #5a3535; }
+.mini-btn.approve { background: var(--green-soft); border-color: #335a46; color: #8bd9ae; }
+.mini-btn.approve:hover { background: #224535; border-color: #3f785a; }
+.setup-note { border-color: #5a4625; }
+.setup-note.test-mode { border-color: #31506a; }
+.poster-card { background: #1c242b; border-color: var(--line); }
+.poster-image { background: #1b232b; border-color: var(--line); }

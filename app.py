@@ -37,6 +37,7 @@ LEAD_ENRICH_RE = re.compile(r"^/api/leads/(\d+)/enrich$")
 DRAFT_ID_RE = re.compile(r"^/api/drafts/(\d+)$")
 POST_ID_RE = re.compile(r"^/api/social/(\d+)$")
 UNSUBSCRIBE_RE = re.compile(r"^/u/([A-Za-z0-9_-]{8,80})/?$")
+POSTER_RE = re.compile(r"^/p/(salesatintlogistics-campaign-poster(?:-square)?\.png)$")
 
 
 def _dashboard_auth():
@@ -48,7 +49,13 @@ def _dashboard_auth():
 def _is_public_path(path: str) -> bool:
     # Unsubscribe links must work from a prospect's inbox without a password.
     # /u/health-check is a harmless public probe used by hosts.
-    return path == "/u/health-check" or bool(UNSUBSCRIBE_RE.match(path))
+    # /p/ serves only the two campaign poster files so the user can open them
+    # on a phone without logging into the dashboard.
+    return (
+        path == "/u/health-check"
+        or bool(UNSUBSCRIBE_RE.match(path))
+        or bool(POSTER_RE.match(path))
+    )
 
 
 def _seed_unsubscribe_tokens(conn) -> None:
@@ -387,6 +394,11 @@ class SalesOSHandler(BaseHTTPRequestHandler):
 
             if path == "/u/health-check":
                 self._send(b"ok", "text/plain; charset=utf-8")
+                return
+
+            poster = POSTER_RE.match(path)
+            if poster:
+                self._serve_static("/static/assets/" + poster.group(1))
                 return
 
             unsub = UNSUBSCRIBE_RE.match(path)
