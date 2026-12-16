@@ -32,7 +32,7 @@ from email.message import EmailMessage
 from email.utils import formatdate, make_msgid, parseaddr, parsedate_to_datetime
 
 from core.activity import log_activity, now_iso
-from core.config import BUSINESS, DAILY_TARGETS
+from core.config import BUSINESS, CAMPAIGN, DAILY_TARGETS
 from core.db import get_setting, set_setting
 from core.leads import add_suppression, is_suppressed
 
@@ -312,15 +312,18 @@ def _detect_origin(lead: dict) -> str:
 
 
 def _lane(lead: dict) -> str:
-    trade = _clean(lead.get("trade_type")) or "other"
-    country = _clean(lead.get("country")) or "West Africa"
-    origin = _detect_origin(lead)
-    if trade in {"exporter", "both"}:
-        origin = country or "West Africa"
-        destination = "your buyers in Europe, Dubai and across Africa"
-        return f"from {origin} to {destination}"
-    destination = country or "West Africa"
-    return f"from {origin or 'Dubai, Europe, the USA or Asia'} to {destination}"
+    """Describe the active campaign lane, not just the prospect's own country."""
+    target = _clean(CAMPAIGN.get("target_market")) or "West Africa"
+    source = _clean(CAMPAIGN.get("source_market")) or "the USA"
+    country = _clean(lead.get("country")) or target
+    origin = _detect_origin(lead) or source
+
+    if country.lower() == target.lower():
+        # Prospect is in the destination market: we ship source -> target.
+        origin = source
+    elif origin.lower() not in country.lower() and country.lower() not in origin.lower():
+        origin = country
+    return f"from {origin} to {target}"
 
 
 def _segment(lead: dict) -> str:
@@ -374,25 +377,25 @@ def compliance_footer(lead: dict, token: str, base_url: str | None = None) -> st
 
 def _subject_for(lead: dict, step: int) -> str:
     cargo_phrase, cargo_noun, _label = _detect_cargo(lead)
-    country = _clean(lead.get("country")) or "West Africa"
+    target = _clean(CAMPAIGN.get("target_market")) or "West Africa"
     company = _clean(lead.get("company"))
     trade = _clean(lead.get("trade_type"))
 
     if step == 2:
-        return f"Following up — {cargo_noun} freight to {country}"
+        return f"Following up — {cargo_noun} freight to {target}"
     if step == 3:
-        return f"Should I close the file on {cargo_noun}, {country}?"
+        return f"Should I close the file on {cargo_noun}, {target}?"
     if trade == "forwarder":
-        return f"Partnership for {country} deliveries"
+        return f"Partnership for {target} deliveries"
     if cargo_noun == "vehicles":
-        return f"Door-to-door vehicle shipping to {country}"
+        return f"Door-to-door vehicle shipping to {target}"
     if cargo_noun == "machinery":
-        return f"Door-to-door machinery freight to {country}"
+        return f"Door-to-door machinery freight to {target}"
     if cargo_noun == "project cargo":
-        return f"Project cargo to {country} — door to door"
+        return f"Project cargo to {target} — door to door"
     if cargo_noun == "medical supplies":
-        return f"Medical cargo to {country} — door to door"
-    return f"{company} — door-to-door freight to {country}"
+        return f"Medical cargo to {target} — door to door"
+    return f"{company} — door-to-door freight to {target}"
 
 
 def _body_for(lead: dict, step: int, token: str) -> str:
@@ -401,7 +404,7 @@ def _body_for(lead: dict, step: int, token: str) -> str:
     cargo_phrase, cargo_noun, _label = _detect_cargo(lead)
     lane = _lane(lead)
     segment = _segment(lead)
-    country = _clean(lead.get("country")) or "West Africa"
+    target = _clean(CAMPAIGN.get("target_market")) or "West Africa"
     footer = _footer(lead, token)
 
     if step == 2:
@@ -433,7 +436,7 @@ def _body_for(lead: dict, step: int, token: str) -> str:
             f"We handle {lane} for forwarders and shippers — pickup, sea or air freight, "
             f"clearance coordination and final-mile delivery, with photo updates at each "
             f"stage.\n\n"
-            f"If you ever need an on-the-ground partner for {country} or the wider region, "
+            f"If you ever need an on-the-ground partner for {target} or the wider region, "
             f"send me the lane and cargo details and I'll come back with a door-to-door "
             f"rate within one business day.\n\n"
             f"Open to a quick call this week?\n\n"

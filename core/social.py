@@ -248,6 +248,159 @@ def _angles(day: str, campaign_key: str | None = None) -> list[dict]:
                 ],
                 "proof": "Send the vehicle details and we’ll advise the best shipping option.",
             },
+            {
+                "key": "roro",
+                "headline": "RoRo or container for your USA → Nigeria car?",
+                "body": (
+                    "RoRo is usually the lower-cost option for a running vehicle. A container gives "
+                    "more protection and works better for multiple cars, high-value vehicles or "
+                    "non-running units. We compare the two against your budget and timeline before you book."
+                ),
+                "route": f"{route}.",
+                "handles": [
+                    "RoRo and container options",
+                    "Running and non-running vehicles",
+                    "Vehicle condition checks",
+                    "Delivery handoff in Nigeria",
+                ],
+                "proof": "Tell us the vehicle and we’ll recommend the shipping method — not the other way around.",
+            },
+            {
+                "key": "docs",
+                "headline": "Paperwork for USA → Nigeria vehicle shipping: the short list.",
+                "body": (
+                    "Most delays start with documents. Have the title and bill of sale ready, confirm "
+                    "the VIN matches, and tell us early if a power of attorney or extra ID is needed. "
+                    "We check the file before pickup so the shipment does not stall at the port."
+                ),
+                "route": f"{route}.",
+                "handles": [
+                    "Document review before pickup",
+                    "VIN / title verification guidance",
+                    "Export coordination",
+                    "Destination clearance support",
+                ],
+                "proof": "A clean file is the fastest route from pickup to handover.",
+            },
+            {
+                "key": "timeline",
+                "headline": "What happens after we collect your car? A simple timeline.",
+                "body": (
+                    "Pickup and condition photos → export paperwork → port loading → sea freight → "
+                    "arrival and clearance → delivery to your address. One contact follows the whole "
+                    "file and sends an update at each stage."
+                ),
+                "route": f"{route}, step by step.",
+                "handles": [
+                    "Pickup and condition photos",
+                    "Export/loading coordination",
+                    "Arrival and clearance handoff",
+                    "Final delivery support",
+                ],
+                "proof": "No guessing where the car is — you get updates at every stage.",
+            },
+            {
+                "key": "condition",
+                "headline": "Running or non-running? Tell us before you book.",
+                "body": (
+                    "A non-running car needs different handling and equipment at pickup and loading. "
+                    "Share the condition, keys, and whether it can roll and steer. It avoids "
+                    "surprise charges and last-minute changes on shipping day."
+                ),
+                "route": f"{route}.",
+                "handles": [
+                    "Running / non-running vehicle handling",
+                    "Pickup equipment coordination",
+                    "RoRo vs container advice",
+                    "Loading supervision",
+                ],
+                "proof": "Accurate condition details keep the quote accurate.",
+            },
+            {
+                "key": "dealers",
+                "headline": "Shipping 2–5 cars to Nigeria? Ask about consolidation.",
+                "body": (
+                    "For dealers and buyers moving a small batch, consolidation can reduce cost and "
+                    "keep the paperwork in one file. We group compatible vehicles and coordinate "
+                    "pickup from different lots where practical."
+                ),
+                "route": f"{route}.",
+                "handles": [
+                    "Multi-vehicle and dealer shipments",
+                    "Auction / lot pickup coordination",
+                    "Consolidation where suitable",
+                    "Delivery across Nigeria",
+                ],
+                "proof": "One plan for the whole batch instead of five separate files.",
+            },
+            {
+                "key": "proof",
+                "headline": "Photo updates, not guesswork.",
+                "body": (
+                    "You should not have to chase five people to learn where your vehicle is. "
+                    "We send photos at pickup, loading and handover, and keep one contact on the file "
+                    "from the first message to delivery."
+                ),
+                "route": f"{route}.",
+                "handles": [
+                    "One named contact",
+                    "Photos at pickup and loading",
+                    "Port and arrival updates",
+                    "Delivery confirmation",
+                ],
+                "proof": "One contact. One plan. Clear updates throughout.",
+            },
+            {
+                "key": "faq",
+                "headline": "3 questions we get about USA → Nigeria car shipping.",
+                "body": (
+                    "How long does it take? It depends on route, sailing and clearance. Can I ship a "
+                    "non-running car? Yes, with the right handling. Do you deliver beyond the port? "
+                    "Yes — we coordinate final delivery in Nigeria."
+                ),
+                "route": f"{route}.",
+                "handles": [
+                    "Transit-time guidance",
+                    "Non-running vehicle options",
+                    "Port-to-door delivery",
+                    "Quote by vehicle type",
+                ],
+                "proof": "Ask your question with the vehicle details and we’ll answer directly.",
+            },
+            {
+                "key": "auction",
+                "headline": "Bought a car at a US auction? We can collect it.",
+                "body": (
+                    "Auction and lot pickups are part of the route, not a separate problem. Send the "
+                    "lot location, vehicle details and release timing, and we’ll arrange collection "
+                    "and the shipping plan to Nigeria."
+                ),
+                "route": f"{route}.",
+                "handles": [
+                    "Auction and lot pickup",
+                    "Release-timing coordination",
+                    "Export paperwork support",
+                    "Nigeria handoff",
+                ],
+                "proof": "From auction lot to your door, coordinated in one file.",
+            },
+            {
+                "key": "destination",
+                "headline": "Lagos, Abuja, Port Harcourt — delivery beyond the port.",
+                "body": (
+                    "Arrival at a Nigerian port is not the finish line. We coordinate clearance "
+                    "handoff and onward delivery so the vehicle reaches the buyer’s address, not "
+                    "just the terminal."
+                ),
+                "route": f"{route}, door to door.",
+                "handles": [
+                    "Port arrival coordination",
+                    "Clearance handoff",
+                    "Inland transport in Nigeria",
+                    "Final delivery confirmation",
+                ],
+                "proof": "Door-to-door means the last mile is included in the plan.",
+            },
         ]
     return [
         {
@@ -288,10 +441,18 @@ def _angles(day: str, campaign_key: str | None = None) -> list[dict]:
     ]
 
 
-def _pick_angles(day: str, count: int = 3, campaign_key: str | None = None) -> list[dict]:
+def _pick_angles(
+    day: str,
+    count: int = 3,
+    campaign_key: str | None = None,
+    exclude: set[str] | None = None,
+) -> list[dict]:
+    """Rotate angles by day, skipping headlines used recently on this platform."""
     angles = _angles(day, campaign_key=campaign_key)
     offset = datetime.strptime(day[:10], "%Y-%m-%d").toordinal() % len(angles)
     ordered = angles[offset:] + angles[:offset]
+    if exclude:
+        ordered = [angle for angle in ordered if angle["headline"] not in exclude]
     return ordered[:count]
 
 
@@ -307,7 +468,36 @@ def generate_daily_posts(conn: sqlite3.Connection, day: str | None = None, repla
     created = 0
     skipped = 0
     items = []
-    for platform, angle in zip(PLATFORMS, _pick_angles(target_day, len(PLATFORMS), campaign_key=campaign_key)):
+
+    # Remember what each platform has said recently so the daily generator
+    # does not publish the same angle twice in a row.
+    cutoff = (date.today() - timedelta(days=14)).isoformat()
+    recent: dict[str, set[str]] = {}
+    for row in conn.execute(
+        """
+        SELECT platform, body FROM social_posts
+        WHERE scheduled_for >= ? AND status != 'canceled'
+        """,
+        (cutoff,),
+    ):
+        recent.setdefault(row["platform"], set()).add(
+            _clean(row["body"]).split("\n", 1)[0]
+        )
+
+    used_today: set[str] = set()
+    for platform in PLATFORMS:
+        excluded = set(recent.get(platform, set())) | used_today
+        candidates = _pick_angles(
+            target_day,
+            len(PLATFORMS),
+            campaign_key=campaign_key,
+            exclude=excluded,
+        )
+        if not candidates:
+            candidates = _pick_angles(target_day, len(PLATFORMS), campaign_key=campaign_key)
+        angle = candidates[0]
+        used_today.add(angle["headline"])
+
         existing = conn.execute(
             """
             SELECT id FROM social_posts

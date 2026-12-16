@@ -23,8 +23,8 @@ BUSINESS = {
     "website": "https://salestcintllogistics.netlify.app",
     "hours": "Mon–Fri, 08:00–18:00",
     "reply_promise": "We reply within one business day.",
-    "poster_name": "salesatintlogistics-poster.jpeg",
-    "poster_path": "static/assets/salesatintlogistics-poster.jpeg",
+    "poster_name": "salesatintlogistics-campaign-poster-square.png",
+    "poster_path": "static/assets/salesatintlogistics-campaign-poster-square.png",
     "services": [
         "Air freight",
         "Sea freight (FCL and consolidated)",
@@ -65,6 +65,13 @@ BUSINESS = {
         "WhatsApp: +234 707 089 4468\n"
         "salesatintlogistics@mailhubz.com"
     ),
+}
+
+# The active sales campaign. Outreach is written towards this target market,
+# regardless of where the prospect is based (e.g. US dealers → Nigeria).
+CAMPAIGN = {
+    "source_market": os.getenv("CAMPAIGN_SOURCE_MARKET", "USA"),
+    "target_market": os.getenv("CAMPAIGN_TARGET_MARKET", "Nigeria"),
 }
 
 # Who the Lead Scout should look for (used from Step 2 onward).
